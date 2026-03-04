@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import abc
 import sys
-from typing import Any, Callable
+from typing import Any, Callable, Optional, Protocol, runtime_checkable
 
 import shortuuid
 
@@ -9,7 +9,37 @@ from . import exceptions, futures
 # For backwards compatibility import exceptions too
 from .exceptions import *  # pylint: disable=wildcard-import, redefined-builtin, unused-wildcard-import
 
-__all__ = 'Communicator', 'CommunicatorHelper'
+__all__ = 'Communicator', 'CommunicatorHelper', 'TaskQueue'
+
+
+@runtime_checkable
+class TaskQueue(Protocol):
+    """Protocol for task queues that can send tasks and manage subscribers."""
+
+    def task_send(self, task: Any, no_reply: bool = False, nowait: bool = False) -> Optional[futures.Future]:
+        """Send a task to the queue.
+
+        :param task: The task message
+        :param no_reply: Do not send a reply containing the result of the task
+        :param nowait: If True, return early with task_id instead of waiting for completion
+        :return: A future corresponding to the outcome of the task, or None if no_reply
+        """
+        ...
+
+    def add_task_subscriber(self, subscriber: Callable[..., Any]) -> Any:
+        """Add a task subscriber.
+
+        :param subscriber: The task callback function
+        :return: An identifier for the subscriber
+        """
+        ...
+
+    def remove_task_subscriber(self, identifier: Any) -> None:
+        """Remove a task subscriber.
+
+        :param identifier: The subscriber identifier
+        """
+        ...
 
 # RPC subscriber params: communicator, msg
 RpcSubscriber = Callable[['Communicator', Any], Any]

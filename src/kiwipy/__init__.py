@@ -18,6 +18,9 @@ __all__ = (
     communicate.__all__
 )
 
+# Re-export for convenience
+TaskQueue = communications.TaskQueue
+
 
 # Do this se we don't get the "No handlers could be found..." warnings that will be produced
 # if a user of this library doesn't set any handlers. See
